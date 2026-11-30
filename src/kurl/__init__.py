@@ -7,12 +7,23 @@ def main() -> None:
          print("Error: Incorrect number of arguments.")
          print("Usage: kurl <method> <url>")
          sys.exit(2)
-
-     method = args[1]
+     
+     method = args[1].upper()
      url = args[2]
+
+     methods = ["GET", "POST", "PUT", "PATCH", "DELETE"]
+
+     if method not in methods:
+         print('Unsupported method.')
+         sys.exit(2)
          
      print(f'Method: {method}')
      print(f'URL: {url}')
-    
+
+     
+
+
+
+
      
     
