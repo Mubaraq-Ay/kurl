@@ -15,6 +15,7 @@ def main() -> None:
 
      if method not in methods:
          print('Unsupported method.')
+         print(f"Supported methods: {', '.join(methods)}")
          sys.exit(2)
          
      print(f'Method: {method}')
