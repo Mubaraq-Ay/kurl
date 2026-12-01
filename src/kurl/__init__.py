@@ -38,9 +38,25 @@ def main() -> None:
          
      print(f'Method: {method}')
      print(f'URL: {url}')
- 
-     response = httpx.request(method, url)
+
+     try:
+      response = httpx.request(method, url)
+     except httpx.ConnectError:
+         print("Unable to connect to the server.")
+         print("Check your internet connection or request URL.")
+         sys.exit(1)
+     except httpx.TimeoutException:
+         print("Error: Request timed out.")
+         print("Please try again later.")
+         sys.exit(1)
+     except httpx.RequestError as error:
+         print(f"Error: {error}")
+         print("Try again")
+         sys.exit(1)
+
+         
      content_type = response.headers.get("content-type", "")
+         
      
      print(f'{response.http_version} {response.status_code} {response.reason_phrase}')
      
