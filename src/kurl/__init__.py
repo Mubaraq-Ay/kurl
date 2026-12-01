@@ -1,5 +1,9 @@
+import json
 import sys
+
 from urllib.parse import urlparse
+
+import httpx
 
 
 def main() -> None:
@@ -12,35 +16,75 @@ def main() -> None:
      method = args[1].upper()
      url = args[2]
 
-     parsed = urlparse(url)
+     try:
+         parsed_url = urlparse(url)
+     except ValueError:
+         print("Error: Malformed URL")
+         print("Please provide a valid HTTP or HTTPS URL.")
+         sys.exit(2)
+     
 
      supported_schemes = ["http", "https"]
 
-     if parsed.scheme not in supported_schemes:
+     if parsed_url.scheme not in supported_schemes:
          print("Unsupported scheme.")
          print(f"Supported schemes: {', '.join(supported_schemes)}")
          sys.exit(2)
 
-     if parsed.hostname is None:
+     if parsed_url.hostname is None:
          print("Missing hostname.")
          print("example: http://mubaraq.com")
          sys.exit(2)
          
-     methods = ["GET", "POST", "PUT", "PATCH", "DELETE"]
+     supported_methods = ["GET", "POST", "PUT", "PATCH", "DELETE"]
 
-     if method not in methods:
+     if method not in supported_methods:
          print('Unsupported method.')
-         print(f"Supported methods: {', '.join(methods)}")
+         print(f"Supported methods: {', '.join(supported_methods)}")
          sys.exit(2)
          
      print(f'Method: {method}')
      print(f'URL: {url}')
- 
+
+     try:
+      response = httpx.request(method, url)
+     except httpx.ConnectError:
+         print("Unable to connect to the server.")
+         print("Check your internet connection or request URL.")
+         sys.exit(1)
+     except httpx.TimeoutException:
+         print("Error: Request timed out.")
+         print("Please try again later.")
+         sys.exit(1)
+     except httpx.RequestError as error:
+         print(f"Error: {error}")
+         print("Try again")
+         sys.exit(1)
+     except httpx.InvalidURL:
+         print("Error: Invalid URL")
+         print("Input a valid URL e.g.(https://mubaraq.com)")
+         sys.exit(2)
+
+         
+     content_type = response.headers.get("content-type", "")
+         
      
-
+     print(f'{response.http_version} {response.status_code} {response.reason_phrase}')
      
+     for key, value in response.headers.items():
+         print(f'{key}: {value}')
 
+     if "application/json" in content_type:
+         try:
+            print(json.dumps(response.json(), indent=4))
 
+         except json.JSONDecodeError:
+            print("Warning: Response contains invalid JSON.")
+            print("Displaying original response body:")
+            print(response.text)
+     else:
+         print(response.text)
+        
 
 
      
