@@ -1,5 +1,8 @@
+import json
 import sys
 from urllib.parse import urlparse
+
+import httpx
 
 
 def main() -> None:
@@ -36,11 +39,19 @@ def main() -> None:
      print(f'Method: {method}')
      print(f'URL: {url}')
  
+     response = httpx.get(url)
+     content_type = response.headers.get("content-type", "")
      
-
+     print(f'{response.http_version} {response.status_code} {response.reason_phrase}')
      
-
-
+     for key, value in response.headers.items():
+         print(f'{key}: {value}')
+         
+     if "application/json" in content_type:
+         print(json.dumps(response.json(), indent=4))
+     else:
+         print(response.text)
+        
 
 
      
