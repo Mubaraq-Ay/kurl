@@ -39,7 +39,7 @@ def main() -> None:
      print(f'Method: {method}')
      print(f'URL: {url}')
  
-     response = httpx.get(url)
+     response = httpx.request(method, url)
      content_type = response.headers.get("content-type", "")
      
      print(f'{response.http_version} {response.status_code} {response.reason_phrase}')
