@@ -1,6 +1,8 @@
 import json
 import sys
+
 from urllib.parse import urlparse
+from json.decoder import JSONDecodeError
 
 import httpx
 
@@ -62,9 +64,15 @@ def main() -> None:
      
      for key, value in response.headers.items():
          print(f'{key}: {value}')
-         
+
      if "application/json" in content_type:
-         print(json.dumps(response.json(), indent=4))
+         try:
+            print(json.dumps(response.json(), indent=4))
+
+         except json.JSONDecodeError:
+            print("Warning: Response contains invalid JSON.")
+            print("Displaying original response body:")
+            print(response.text)
      else:
          print(response.text)
         
