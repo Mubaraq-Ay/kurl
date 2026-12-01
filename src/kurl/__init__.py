@@ -43,8 +43,7 @@ def main() -> None:
          print(f"Supported methods: {', '.join(supported_methods)}")
          sys.exit(2)
          
-     print(f'Method: {method}')
-     print(f'URL: {url}')
+     
 
      try:
       response = httpx.request(method, url)
@@ -68,12 +67,14 @@ def main() -> None:
          
      content_type = response.headers.get("content-type", "")
          
-     
+     print()
      print(f'{response.http_version} {response.status_code} {response.reason_phrase}')
      
      for key, value in response.headers.items():
          print(f'{key}: {value}')
 
+     print()
+     
      if "application/json" in content_type:
          try:
             print(json.dumps(response.json(), indent=4))
