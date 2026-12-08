@@ -8,7 +8,7 @@ from urllib.parse import urlparse
 import httpx
 
 # parse arguments
-def parse_arguments() -> tuple[str, str, float]:
+def parse_arguments() -> tuple[str, str, float, list[str]]:
     parser = argparse.ArgumentParser(
         prog="kurl",
         description="A lightweight command-line http client."
@@ -17,14 +17,16 @@ def parse_arguments() -> tuple[str, str, float]:
     parser.add_argument("method", choices=["GET", "PUT", "POST", "PATCH", "DELETE"], type=str.upper)
     parser.add_argument("url", help="The URL to send the request to.")
     parser.add_argument("--timeout", type=float, default=5.0)
+    parser.add_argument("--header", "-H", default=[], action="append")
 
     
     args = parser.parse_args()
+    
 
     if args.timeout <= 0 or not math.isfinite(args.timeout):
        parser.error("timeout must be a finite positive number.")
      
-    return args.method, args.url, args.timeout
+    return args.method, args.url, args.timeout, args.header
 
 # validate url
 def validate_url(url: str) -> None:
@@ -48,9 +50,9 @@ def validate_url(url: str) -> None:
          sys.exit(2)
 
 #send request
-def send_request(method: str, url: str, timeout: float) -> httpx.Response:
+def send_request(method: str, url: str, timeout: float, headers: dict[str, str]) -> httpx.Response:
     try:
-      response = httpx.request(method, url, timeout=timeout)
+      response = httpx.request(method, url, timeout=timeout, headers=headers)
     except httpx.ConnectError:
          print("Unable to connect to the server.")
          print("Check your internet connection or request URL.")
@@ -90,11 +92,33 @@ def display_response(response: httpx.Response) -> None:
             print(response.text)
     else:
          print(response.text)
+
+def parse_headers(headers: list[str]) -> dict[str, str]:
+    result = {}
+    
+    for header in headers:
+        if ":" not in header:
+            print("Error: Invalid header format.")
+            print("Expected format: Name: Value")
+            sys.exit(2)
         
+        name, value = header.split(":", 1)
+        
+
+        if not name.strip():
+            print("Error: Header name cannot be empty.")
+            sys.exit(2)
+
+        result[name.strip().lower()] = value.strip()
+        
+
+    return result
+    
 def main() -> None:
-    method, url, timeout = parse_arguments()
+    method, url, timeout, header = parse_arguments()
     validate_url(url)
-    response = send_request(method, url, timeout=timeout)
+    headers = parse_headers(header)
+    response = send_request(method, url, timeout=timeout, headers=headers)
     display_response(response)
 
    
