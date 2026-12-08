@@ -5,6 +5,7 @@ from urllib.parse import urlparse
 
 import httpx
 
+# parse arguments
 def parse_arguments() -> tuple[str, str]:
     args = sys.argv
     if len(args) != 3:
@@ -23,6 +24,7 @@ def parse_arguments() -> tuple[str, str]:
          
     return method, url
 
+# validate url
 def validate_url(url: str) -> None:
     try:
          parsed_url = urlparse(url)
@@ -30,8 +32,7 @@ def validate_url(url: str) -> None:
          print("Error: Malformed URL")
          print("Please provide a valid HTTP or HTTPS URL.")
          sys.exit(2)
-     
-
+         
     supported_schemes = ["http", "https"]
 
     if parsed_url.scheme not in supported_schemes:
@@ -43,12 +44,9 @@ def validate_url(url: str) -> None:
          print("Missing hostname.")
          print("example: http://mubaraq.com")
          sys.exit(2)
-    
 
-def main() -> None:
-    method, url = parse_arguments()
-    validate_url(url)
-
+#send request
+def send_request(method: str, url: str) -> httpx.Response:
     try:
       response = httpx.request(method, url)
     except httpx.ConnectError:
@@ -67,8 +65,13 @@ def main() -> None:
          print("Error: Invalid URL")
          print("Input a valid URL e.g.(https://mubaraq.com)")
          sys.exit(2)
+    return response
 
-         
+def main() -> None:
+    method, url = parse_arguments()
+    validate_url(url)
+    response = send_request(method, url)
+
     content_type = response.headers.get("content-type", "")
          
     print()
