@@ -1,28 +1,30 @@
 import json
 import sys
+import argparse
+import math
 
 from urllib.parse import urlparse
 
 import httpx
 
 # parse arguments
-def parse_arguments() -> tuple[str, str]:
-    args = sys.argv
-    if len(args) != 3:
-        print("Error: Incorrect number of arguments.")
-        print("Usage: kurl <method> <url>")
-        sys.exit(2)
-    method = args[1].upper()
-    url = args[2]
+def parse_arguments() -> tuple[str, str, float]:
+    parser = argparse.ArgumentParser(
+        prog="kurl",
+        description="A lightweight command-line http client."
+    )
 
-    supported_methods = ["GET", "POST", "PUT", "PATCH", "DELETE"]
+    parser.add_argument("method", choices=["GET", "PUT", "POST", "PATCH", "DELETE"], type=str.upper)
+    parser.add_argument("url", help="The URL to send the request to.")
+    parser.add_argument("--timeout", type=float, default=5.0)
 
-    if method not in supported_methods:
-         print('Unsupported method.')
-         print(f"Supported methods: {', '.join(supported_methods)}")
-         sys.exit(2)
-         
-    return method, url
+    
+    args = parser.parse_args()
+
+    if args.timeout <= 0 or not math.isfinite(args.timeout):
+       parser.error("timeout must be a finite positive number.")
+     
+    return args.method, args.url, args.timeout
 
 # validate url
 def validate_url(url: str) -> None:
@@ -46,9 +48,9 @@ def validate_url(url: str) -> None:
          sys.exit(2)
 
 #send request
-def send_request(method: str, url: str) -> httpx.Response:
+def send_request(method: str, url: str, timeout: float) -> httpx.Response:
     try:
-      response = httpx.request(method, url)
+      response = httpx.request(method, url, timeout=timeout)
     except httpx.ConnectError:
          print("Unable to connect to the server.")
          print("Check your internet connection or request URL.")
@@ -90,9 +92,9 @@ def display_response(response: httpx.Response) -> None:
          print(response.text)
         
 def main() -> None:
-    method, url = parse_arguments()
+    method, url, timeout = parse_arguments()
     validate_url(url)
-    response = send_request(method, url)
+    response = send_request(method, url, timeout=timeout)
     display_response(response)
 
    
