@@ -86,7 +86,3 @@ def main() -> None:
      else:
          print(response.text)
         
-
-
-     
-    
