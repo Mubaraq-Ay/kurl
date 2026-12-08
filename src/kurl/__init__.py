@@ -5,77 +5,81 @@ from urllib.parse import urlparse
 
 import httpx
 
+def parse_arguments() -> tuple[str, str]:
+    args = sys.argv
+    if len(args) != 3:
+        print("Error: Incorrect number of arguments.")
+        print("Usage: kurl <method> <url>")
+        sys.exit(2)
+    method = args[1].upper()
+    url = args[2]
+
+    supported_methods = ["GET", "POST", "PUT", "PATCH", "DELETE"]
+
+    if method not in supported_methods:
+         print('Unsupported method.')
+         print(f"Supported methods: {', '.join(supported_methods)}")
+         sys.exit(2)
+         
+    return method, url
 
 def main() -> None:
-     args = sys.argv
-     if len(args) != 3:
-         print("Error: Incorrect number of arguments.")
-         print("Usage: kurl <method> <url>")
-         sys.exit(2)
-     
-     method = args[1].upper()
-     url = args[2]
-
-     try:
+    method, url = parse_arguments()
+    try:
          parsed_url = urlparse(url)
-     except ValueError:
+    except ValueError:
          print("Error: Malformed URL")
          print("Please provide a valid HTTP or HTTPS URL.")
          sys.exit(2)
      
 
-     supported_schemes = ["http", "https"]
+    supported_schemes = ["http", "https"]
 
-     if parsed_url.scheme not in supported_schemes:
+    if parsed_url.scheme not in supported_schemes:
          print("Unsupported scheme.")
          print(f"Supported schemes: {', '.join(supported_schemes)}")
          sys.exit(2)
 
-     if parsed_url.hostname is None:
+    if parsed_url.hostname is None:
          print("Missing hostname.")
          print("example: http://mubaraq.com")
          sys.exit(2)
          
-     supported_methods = ["GET", "POST", "PUT", "PATCH", "DELETE"]
-
-     if method not in supported_methods:
-         print('Unsupported method.')
-         print(f"Supported methods: {', '.join(supported_methods)}")
-         sys.exit(2)
+    
          
      
 
-     try:
+    try:
       response = httpx.request(method, url)
-     except httpx.ConnectError:
+    except httpx.ConnectError:
          print("Unable to connect to the server.")
          print("Check your internet connection or request URL.")
          sys.exit(1)
-     except httpx.TimeoutException:
+    except httpx.TimeoutException:
          print("Error: Request timed out.")
          print("Please try again later.")
          sys.exit(1)
-     except httpx.RequestError as error:
+    except httpx.RequestError as error:
          print(f"Error: {error}")
          print("Try again")
          sys.exit(1)
-     except httpx.InvalidURL:
+    except httpx.InvalidURL:
          print("Error: Invalid URL")
          print("Input a valid URL e.g.(https://mubaraq.com)")
          sys.exit(2)
 
          
-     content_type = response.headers.get("content-type", "")
+    content_type = response.headers.get("content-type", "")
          
-     print()
-     print(f'{response.http_version} {response.status_code} {response.reason_phrase}')
+    print()
+    print(f'{response.http_version} {response.status_code} {response.reason_phrase}')
      
-     for key, value in response.headers.items():
+    for key, value in response.headers.items():
          print(f'{key}: {value}')
 
-     print()
+    print()
      
-     if "application/json" in content_type:
+    if "application/json" in content_type:
          try:
             print(json.dumps(response.json(), indent=4))
 
@@ -83,6 +87,6 @@ def main() -> None:
             print("Warning: Response contains invalid JSON.")
             print("Displaying original response body:")
             print(response.text)
-     else:
+    else:
          print(response.text)
         
