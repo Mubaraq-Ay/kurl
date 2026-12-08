@@ -67,11 +67,7 @@ def send_request(method: str, url: str) -> httpx.Response:
          sys.exit(2)
     return response
 
-def main() -> None:
-    method, url = parse_arguments()
-    validate_url(url)
-    response = send_request(method, url)
-
+def display_response(response: httpx.Response) -> None:
     content_type = response.headers.get("content-type", "")
          
     print()
@@ -93,3 +89,10 @@ def main() -> None:
     else:
          print(response.text)
         
+def main() -> None:
+    method, url = parse_arguments()
+    validate_url(url)
+    response = send_request(method, url)
+    display_response(response)
+
+   
