@@ -1,12 +1,13 @@
 # KURL
 
-KURL is a lightweight command-line HTTP client built with Python and HTTPX. It allows users to send HTTP requests and inspect responses directly from the terminal.
+KURL is a lightweight command-line HTTP client built with Python and HTTPX. It allows users to send HTTP requests and inspect responses directly from their terminal.
 
 This project was built to explore HTTP, backend fundamentals, Python CLI development and software engineering practices.
 
 ## Features
 
 - Supports GET, POST, PUT, PATCH and DELETE requests.
+- Case-insensitive HTTP method input.
 - Custom HTTP request headers.
 - Configurable request timeout.
 - HTTP status and response header display.
@@ -25,68 +26,128 @@ This project was built to explore HTTP, backend fundamentals, Python CLI develop
 
 ## Requirements
 
-- Python 3.14 or higher
-- uv
+- Python 3.14 or higher (uv can manage the required Python version).
+- [uv](https://docs.astral.sh/uv/)
+- Git
 
 ## Installation
 
-Clone this repository, navigate into the project directory and install the dependencies:
+Install KURL directly from GitHub:
 
 ```bash
-uv sync
+uv tool install git+https://github.com/YOUR_USERNAME/kurl.git
 ```
+
+Verify the installation:
+
+```bash
+kurl --help
+```
+
+If the command is not recognised, run:
+
+```bash
+uv tool update-shell
+```
+
+Restart your terminal and try again.
 
 ## Usage
 
 ```bash
-uv run kurl <method> <url> [options]
+kurl <method> <url> [options]
 ```
 
 ### Send a GET request
 
 ```bash
-uv run kurl GET https://example.com
+kurl GET https://example.com
 ```
 
 ### Send a POST request
 
 ```bash
-uv run kurl POST https://httpbin.org/post
+kurl POST https://httpbin.org/post
 ```
 
 ### Send custom headers
 
 ```bash
-uv run kurl GET https://httpbin.org/headers -H "Accept: application/json" -H "X-Custom: KURL"
+kurl GET https://httpbin.org/headers -H "Accept: application/json" -H "X-Custom: KURL"
+```
+
+### Authenticate an API request
+
+```bash
+kurl GET https://api.example.com/resource -H "Authorization: Bearer YOUR_TOKEN"
 ```
 
 ### Set a custom timeout
 
 ```bash
-uv run kurl GET https://example.com --timeout 10
+kurl GET https://example.com --timeout 10
 ```
 
-The default timeout is 5 seconds.
+The default network inactivity timeout is 5 seconds. Custom timeout values must be finite positive numbers.
 
 ### Display help
 
 ```bash
-uv run kurl --help
+kurl --help
 ```
+
+## Command-Line Options
+
+| Argument | Description |
+|---|---|
+| `method` | HTTP method to use |
+| `url` | Target URL |
+| `-H`, `--header` | Custom request header (can be supplied multiple times) |
+| `--timeout` | Network inactivity timeout in seconds |
+| `-h`, `--help` | Display help information |
 
 ## Exit Codes
 
 | Code | Description |
 |---|---|
-| 0 | HTTP request completed successfully |
+| 0 | HTTP request completed |
 | 1 | Network or request error |
 | 2 | Invalid user input |
 
 HTTP error responses such as 404 and 500 do not automatically cause a non-zero exit code.
 
-## Limitations
+## Updating KURL
 
-KURL is designed to be a lightweight educational HTTP client. Sending custom request bodies, saving responses to files and request history are not currently supported.
+```bash
+uv tool upgrade kurl
+```
+
+## Uninstalling KURL
+
+```bash
+uv tool uninstall kurl
+```
+
+## Local Development
+
+Clone the repository:
+
+```bash
+git clone https://github.com/mubaraq-ay/kurl.git
+cd kurl
+```
+
+Install the project dependencies:
+
+```bash
+uv sync
+```
+
+Run KURL locally:
+
+```bash
+uv run kurl GET https://example.com
+```
 
 ## Project Structure
 
@@ -100,6 +161,10 @@ kurl/
 ├── uv.lock
 └── README.md
 ```
+
+## Limitations
+
+KURL is designed to be a lightweight educational HTTP client. Custom request bodies, saving responses to files and request history are not currently supported.
 
 ## Purpose
 
