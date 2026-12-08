@@ -23,8 +23,7 @@ def parse_arguments() -> tuple[str, str]:
          
     return method, url
 
-def main() -> None:
-    method, url = parse_arguments()
+def validate_url(url: str) -> None:
     try:
          parsed_url = urlparse(url)
     except ValueError:
@@ -44,10 +43,11 @@ def main() -> None:
          print("Missing hostname.")
          print("example: http://mubaraq.com")
          sys.exit(2)
-         
     
-         
-     
+
+def main() -> None:
+    method, url = parse_arguments()
+    validate_url(url)
 
     try:
       response = httpx.request(method, url)
