@@ -35,7 +35,7 @@ This project was built to explore HTTP, backend fundamentals, Python CLI develop
 Install KURL directly from GitHub:
 
 ```bash
-uv tool install git+https://github.com/YOUR_USERNAME/kurl.git
+uv tool install git+https://github.com/mubaraq-ay/kurl.git
 ```
 
 Verify the installation:
