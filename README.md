@@ -169,3 +169,7 @@ KURL is designed to be a lightweight educational HTTP client. Custom request bod
 ## Purpose
 
 KURL was developed as a hands-on learning project to understand how HTTP clients work and gain practical experience building command-line applications from scratch.
+
+## License
+
+[MIT](LICENSE)
